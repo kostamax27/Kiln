@@ -1,8 +1,8 @@
 # Kiln
 Custom items and blocks for PocketMine-MP.
 
-Runs on [axolotl-pm/PocketMine-MP](https://github.com/axolotl-pm/PocketMine-MP) (1.26.50) and
-[kostamax27/PocketMine-MP-NG](https://github.com/kostamax27/PocketMine-MP-NG) (1.20.0 - 1.26.50).
+Runs on [axolotl-pm/PocketMine-MP](https://github.com/axolotl-pm/PocketMine-MP) (1.26.60) and
+[kostamax27/PocketMine-MP-NG](https://github.com/kostamax27/PocketMine-MP-NG) (1.20.0 - 1.26.60).
 
 ## Installation
 ```yaml
