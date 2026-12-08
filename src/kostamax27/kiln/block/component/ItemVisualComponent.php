@@ -27,7 +27,7 @@ final class ItemVisualComponent implements BlockComponent{
 		if($protocol_id >= ProtocolVersions::V1_21_60){
 			$components->setTag(self::NAME, CompoundTag::create()
 				->setTag("geometryDescription", $this->geometry->encode($protocol_id))
-				->setTag("materialInstancesDescription", $this->material_instances->encode($protocol_id)));
+				->setTag("materialInstancesDescription", $this->material_instances->encode($protocol_id, item_visual: true)));
 		}
 	}
 }

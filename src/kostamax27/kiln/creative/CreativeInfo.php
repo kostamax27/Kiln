@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace kostamax27\kiln\creative;
 
 use InvalidArgumentException;
+use kostamax27\kiln\network\ProtocolVersions;
 use kostamax27\kiln\util\TypeValidator;
 use pocketmine\inventory\CreativeCategory;
 use pocketmine\inventory\CreativeInventory;
@@ -13,12 +14,6 @@ use function is_string;
 use function str_starts_with;
 
 final class CreativeInfo{
-
-	public const CATEGORY_NONE = 0; // hidden from the creative inventory
-	public const CATEGORY_CONSTRUCTION = 1;
-	public const CATEGORY_NATURE = 2;
-	public const CATEGORY_EQUIPMENT = 3;
-	public const CATEGORY_ITEMS = 4;
 
 	public const GROUP_ARROW = "itemGroup.name.arrow";
 	public const GROUP_AXE = "itemGroup.name.axe";
@@ -51,21 +46,15 @@ final class CreativeInfo{
 		if($entry === null){
 			return self::none();
 		}
-		$category = match($entry->getCategory()){
-			CreativeCategory::CONSTRUCTION => self::CATEGORY_CONSTRUCTION,
-			CreativeCategory::NATURE => self::CATEGORY_NATURE,
-			CreativeCategory::EQUIPMENT => self::CATEGORY_EQUIPMENT,
-			CreativeCategory::ITEMS => self::CATEGORY_ITEMS
-		};
 		$group = $entry->getGroup()?->getName();
-		return new self($category, $group === null ? null : (is_string($group) ? $group : $group->getText()));
+		return new self($entry->getCategory(), $group === null ? null : (is_string($group) ? $group : $group->getText()));
 	}
 
 	/**
 	 * Registers the item without listing it in the creative inventory.
 	 */
 	public static function none() : self{
-		return new self(self::CATEGORY_NONE);
+		return new self(null);
 	}
 
 	/**
@@ -74,7 +63,7 @@ final class CreativeInfo{
 	 * @param string|null $group vanilla group translation key (self::GROUP_*) or a custom group name.
 	 */
 	public static function items(?string $group = null) : self{
-		return new self(self::CATEGORY_ITEMS, $group);
+		return new self(CreativeCategory::ITEMS, $group);
 	}
 
 	/**
@@ -83,7 +72,7 @@ final class CreativeInfo{
 	 * @param string|null $group vanilla group translation key (self::GROUP_*) or a custom group name.
 	 */
 	public static function equipment(?string $group = null) : self{
-		return new self(self::CATEGORY_EQUIPMENT, $group);
+		return new self(CreativeCategory::EQUIPMENT, $group);
 	}
 
 	/**
@@ -92,7 +81,7 @@ final class CreativeInfo{
 	 * @param string|null $group vanilla group translation key (self::GROUP_*) or a custom group name.
 	 */
 	public static function nature(?string $group = null) : self{
-		return new self(self::CATEGORY_NATURE, $group);
+		return new self(CreativeCategory::NATURE, $group);
 	}
 
 	/**
@@ -101,22 +90,34 @@ final class CreativeInfo{
 	 * @param string|null $group vanilla group translation key (self::GROUP_*) or a custom group name.
 	 */
 	public static function construction(?string $group = null) : self{
-		return new self(self::CATEGORY_CONSTRUCTION, $group);
+		return new self(CreativeCategory::CONSTRUCTION, $group);
 	}
 
 	/**
-	 * @param int $category one of self::CATEGORY_*.
+	 * @param CreativeCategory|null $category tab of the creative inventory, or null to leave the item out of it.
 	 * @param string|null $group vanilla group translation key (self::GROUP_*) or a custom group name.
 	 */
 	public function __construct(
-		readonly public int $category,
+		readonly public ?CreativeCategory $category,
 		readonly public ?string $group = null
 	){
-		$category >= self::CATEGORY_NONE && $category <= self::CATEGORY_ITEMS || throw new InvalidArgumentException("Invalid creative category {$category}");
 		if($group !== null){
 			TypeValidator::validateText("Creative group", $group);
 		}
-		$group === null || $category !== self::CATEGORY_NONE || throw new InvalidArgumentException("Items hidden from the creative inventory cannot belong to a group");
+		$group === null || $category !== null || throw new InvalidArgumentException("Items hidden from the creative inventory cannot belong to a group");
+	}
+
+	/**
+	 * Returns the creative_category item definitions carry for clients of the given protocol.
+	 */
+	public function toItemCategory(int $protocol_id) : int{
+		return match($this->category){
+			CreativeCategory::CONSTRUCTION => 1,
+			CreativeCategory::NATURE => 2,
+			CreativeCategory::EQUIPMENT => 3,
+			CreativeCategory::ITEMS => 4,
+			null => $protocol_id >= ProtocolVersions::V1_21_120 ? 5 : 6
+		};
 	}
 
 	/**
@@ -124,11 +125,11 @@ final class CreativeInfo{
 	 */
 	public function toMenuCategory() : string{
 		return match($this->category){
-			self::CATEGORY_CONSTRUCTION => "construction",
-			self::CATEGORY_NATURE => "nature",
-			self::CATEGORY_EQUIPMENT => "equipment",
-			self::CATEGORY_ITEMS => "items",
-			default => "none"
+			CreativeCategory::CONSTRUCTION => "construction",
+			CreativeCategory::NATURE => "nature",
+			CreativeCategory::EQUIPMENT => "equipment",
+			CreativeCategory::ITEMS => "items",
+			null => "none"
 		};
 	}
 
@@ -144,16 +145,4 @@ final class CreativeInfo{
 		};
 	}
 
-	/**
-	 * Returns the PocketMine creative category, or null if the item is hidden.
-	 */
-	public function toCreativeCategory() : ?CreativeCategory{
-		return match($this->category){
-			self::CATEGORY_CONSTRUCTION => CreativeCategory::CONSTRUCTION,
-			self::CATEGORY_NATURE => CreativeCategory::NATURE,
-			self::CATEGORY_EQUIPMENT => CreativeCategory::EQUIPMENT,
-			self::CATEGORY_ITEMS => CreativeCategory::ITEMS,
-			default => null
-		};
-	}
 }

@@ -26,7 +26,7 @@ final class StorageWeightLimitComponent implements ItemComponent{
 	}
 
 	public function write(CompoundTag $components, CompoundTag $properties, int $protocol_id) : void{
-		if($protocol_id >= ProtocolVersions::V1_21_110){
+		if($protocol_id >= ProtocolVersions::V1_21_60){
 			$components->setTag(self::NAME, CompoundTag::create()->setInt("max_weight_limit", $this->max_weight_limit));
 		}
 	}

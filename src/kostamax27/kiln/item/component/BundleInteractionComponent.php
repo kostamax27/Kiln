@@ -28,7 +28,7 @@ final class BundleInteractionComponent implements ItemComponent{
 	}
 
 	public function write(CompoundTag $components, CompoundTag $properties, int $protocol_id) : void{
-		if($protocol_id >= ProtocolVersions::V1_21_110){
+		if($protocol_id >= ProtocolVersions::V1_21_60){
 			$components->setTag(self::NAME, CompoundTag::create()->setInt("num_viewable_slots", $this->num_viewable_slots));
 		}
 	}

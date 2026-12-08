@@ -25,7 +25,7 @@ final class GlintComponent implements ItemComponent{
 	public function write(CompoundTag $components, CompoundTag $properties, int $protocol_id) : void{
 		$properties->setByte("foil", $this->value ? 1 : 0);
 		if($protocol_id >= ProtocolVersions::V1_21_60){
-			$components->setByte("minecraft:foil", $this->value ? 1 : 0);
+			$components->setTag(self::NAME, CompoundTag::create()->setByte("value", $this->value ? 1 : 0));
 		}
 	}
 }

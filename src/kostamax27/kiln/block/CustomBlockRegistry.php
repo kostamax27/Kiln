@@ -84,7 +84,7 @@ final class CustomBlockRegistry{
 		$this->states[$identifier] = $states;
 		$this->network_id_hashes += $network_id_hashes;
 
-		$category = $block->creative_info->toCreativeCategory();
+		$category = $block->creative_info->category;
 		if($category !== null){
 			$item = $prototype->asItem();
 			$group = $block->creative_info->group === null ? null : $this->creative_groups->resolve($category, $block->creative_info->group, $item);

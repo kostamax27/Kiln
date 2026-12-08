@@ -83,12 +83,10 @@ final class Box{
 	}
 
 	/**
-	 * Writes an empty origin and size, which clients still expect when a box is disabled.
+	 * Writes the origin and size of a disabled box, which clients still expect.
 	 */
-	public static function writeEmptyOriginAndSize(CompoundTag $nbt) : CompoundTag{
-		return $nbt
-			->setTag("origin", new ListTag([new FloatTag(0.0), new FloatTag(0.0), new FloatTag(0.0)], NBT::TAG_Float))
-			->setTag("size", new ListTag([new FloatTag(0.0), new FloatTag(0.0), new FloatTag(0.0)], NBT::TAG_Float));
+	public static function writeDisabledOriginAndSize(CompoundTag $nbt) : CompoundTag{
+		return self::full()->writeOriginAndSize($nbt);
 	}
 
 	/**

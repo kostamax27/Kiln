@@ -74,7 +74,7 @@ final class DamageAbsorptionComponent implements ItemComponent{
 	}
 
 	public function write(CompoundTag $components, CompoundTag $properties, int $protocol_id) : void{
-		if($protocol_id >= ProtocolVersions::V1_21_20){
+		if($protocol_id >= ProtocolVersions::V1_21_20 && $protocol_id < ProtocolVersions::V1_21_60){
 			$components->setTag(self::NAME, CompoundTag::create()->setTag("absorbable_causes", new ListTag(array_map(static fn(string $cause) : StringTag => new StringTag($cause), $this->absorbable_causes), NBT::TAG_String)));
 		}
 	}

@@ -16,7 +16,7 @@ use function in_array;
 final class PlacementCondition{
 
 	/**
-	 * @param list<int> $allowed_faces Facing constants of faces of the adjacent block this block may be placed against.
+	 * @param list<Facing::DOWN|Facing::UP|Facing::NORTH|Facing::SOUTH|Facing::WEST|Facing::EAST> $allowed_faces faces of the adjacent block this block may be placed against.
 	 * @param list<BlockDescriptor> $block_filters blocks this block may be placed against, empty for any block.
 	 */
 	public function __construct(
@@ -28,19 +28,13 @@ final class PlacementCondition{
 		}
 	}
 
-	public function toNbt() : CompoundTag{
+	public function toNbt(int $protocol_id) : CompoundTag{
 		$allowed_faces = 0;
 		foreach($this->allowed_faces as $face){
 			$allowed_faces |= 1 << $face;
 		}
 		return CompoundTag::create()
 			->setByte("allowed_faces", $allowed_faces)
-			->setTag("block_filters", new ListTag(array_map(static function(BlockDescriptor $descriptor) : CompoundTag{
-				$nbt = $descriptor->toNbt();
-				if($nbt->getTag("tags") !== null){
-					$nbt->setInt("tags_version", 6);
-				}
-				return $nbt;
-			}, $this->block_filters), NBT::TAG_Compound));
+			->setTag("block_filter", new ListTag(array_map(static fn(BlockDescriptor $descriptor) : CompoundTag => $descriptor->toFilterNbt($protocol_id), $this->block_filters), NBT::TAG_Compound));
 	}
 }

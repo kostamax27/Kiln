@@ -16,7 +16,9 @@ final class FlowerPottableComponent implements BlockComponent{
 	}
 
 	public function write(CompoundTag $components, int $protocol_id) : void{
-		if($protocol_id >= ProtocolVersions::V1_21_120){
+		if($protocol_id >= ProtocolVersions::V1_26_20){
+			$components->setTag(self::NAME, CompoundTag::create()->setByte("usePreR26U2FlowerPotOffset", 0));
+		}elseif($protocol_id >= ProtocolVersions::V1_21_120){
 			$components->setTag(self::NAME, CompoundTag::create());
 		}
 	}

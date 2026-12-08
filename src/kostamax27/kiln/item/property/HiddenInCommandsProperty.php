@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace kostamax27\kiln\item\property;
 
+use kostamax27\kiln\network\ProtocolVersions;
 use pocketmine\nbt\tag\CompoundTag;
 
 final class HiddenInCommandsProperty implements ItemProperty{
@@ -21,7 +22,9 @@ final class HiddenInCommandsProperty implements ItemProperty{
 		return self::NAME;
 	}
 
-	public function write(CompoundTag $properties, int $protocol_id) : void{
-		$properties->setByte(self::NAME, $this->value ? 1 : 0);
+	public function write(CompoundTag $components, CompoundTag $properties, int $protocol_id) : void{
+		if($protocol_id >= ProtocolVersions::V1_21_120){
+			$properties->setByte(self::NAME, $this->value ? 1 : 0);
+		}
 	}
 }

@@ -27,7 +27,7 @@ final class ConnectionRuleComponent implements BlockComponent{
 
 	/**
 	 * @param self::ACCEPTS_* $accepts_connections_from blocks allowed to connect to this block.
-	 * @param list<int> $enabled_directions horizontal Facing constants.
+	 * @param list<Facing::NORTH|Facing::EAST|Facing::SOUTH|Facing::WEST> $enabled_directions
 	 */
 	public function __construct(
 		readonly public string $accepts_connections_from = self::ACCEPTS_ALL,

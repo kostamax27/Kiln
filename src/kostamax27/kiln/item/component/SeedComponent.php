@@ -22,7 +22,7 @@ final class SeedComponent implements ItemComponent{
 	 * @param string $crop_result identifier of the block placed when planting.
 	 * @param list<string> $plant_at identifiers of blocks the seed can be planted on, empty for farmland.
 	 * @param bool $plant_at_any_solid_surface deprecated by Mojang, still sent by bds for glow berries.
-	 * @param int $plant_at_face Facing constant; deprecated by Mojang, still sent by bds.
+	 * @param Facing::DOWN|Facing::UP|Facing::NORTH|Facing::SOUTH|Facing::WEST|Facing::EAST $plant_at_face deprecated by Mojang, still sent by bds.
 	 */
 	public function __construct(
 		readonly public string $crop_result,

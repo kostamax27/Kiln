@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace kostamax27\kiln\util;
 
 use kostamax27\kiln\network\ProtocolVersions;
+use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\nbt\tag\StringTag;
+use pocketmine\nbt\tag\Tag;
 use RuntimeException;
 use function array_map;
 use function implode;
@@ -25,6 +28,17 @@ final class Molang{
 		return "query.any_tag(" . implode(", ", array_map(static fn(string $tag) : string => "'" . TypeValidator::validateTag("{$key} tag", $tag) . "'", $tags)) . ")";
 	}
 
+	public static function versionForProtocol(int $protocol_id) : int{
+		return match(true){
+			$protocol_id >= ProtocolVersions::V1_21_120 => 13,
+			$protocol_id >= ProtocolVersions::V1_20_70 => 12,
+			$protocol_id >= ProtocolVersions::V1_20_50 => 11,
+			$protocol_id >= ProtocolVersions::V1_20_40 => 10,
+			$protocol_id >= ProtocolVersions::V1_20_10 => 9,
+			default => 8
+		};
+	}
+
 	/**
 	 * Adapts an expression to the Molang understood by clients of the given protocol. Clients before 1.20.10
 	 * only know query.block_property() and query.has_block_property(), which were renamed to
@@ -37,5 +51,15 @@ final class Molang{
 			return $expression;
 		}
 		return preg_replace(self::BLOCK_STATE_QUERY_PATTERN, "\$1.\$2block_property", $expression) ?? throw new RuntimeException("Failed to rewrite Molang expression \"{$expression}\"");
+	}
+
+	public static function toTag(string $expression, int $protocol_id, ?int $version = null) : Tag{
+		$expression = self::forProtocol($expression, $protocol_id);
+		if($protocol_id >= ProtocolVersions::V1_26_40){
+			return new StringTag($expression);
+		}
+		return CompoundTag::create()
+			->setString("expression", $expression)
+			->setShort("version", $version ?? self::versionForProtocol($protocol_id));
 	}
 }

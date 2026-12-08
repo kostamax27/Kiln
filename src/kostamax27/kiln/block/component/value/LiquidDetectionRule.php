@@ -25,7 +25,7 @@ final class LiquidDetectionRule{
 	/**
 	 * @param bool $can_contain_liquid whether the block can be waterlogged.
 	 * @param self::ON_TOUCH_* $on_liquid_touches how the block reacts to flowing water.
-	 * @param list<int> $stops_liquid_flowing_from Facing constants of directions directions liquid cannot flow out of the block to.
+	 * @param list<Facing::DOWN|Facing::UP|Facing::NORTH|Facing::SOUTH|Facing::WEST|Facing::EAST> $stops_liquid_flowing_from directions liquid cannot flow out of the block to.
 	 * @param bool $use_liquid_clipping whether the collision box visually clips the liquid.
 	 */
 	public function __construct(

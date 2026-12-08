@@ -26,11 +26,13 @@ final class WearableComponent implements ItemComponent{
 	 * @param self::SLOT_* $slot
 	 * @param int $protection armor points shown on the client.
 	 * @param bool $dispensable whether a dispenser can equip the item.
+	 * @param bool $hides_player_location whether wearers are hidden from locator maps and the locator bar.
 	 */
 	public function __construct(
 		readonly public string $slot,
 		readonly public int $protection = 0,
-		readonly public bool $dispensable = true
+		readonly public bool $dispensable = true,
+		readonly public bool $hides_player_location = false
 	){
 		TypeValidator::validateChoice("Wearable slot", $slot, self::SLOTS);
 		TypeValidator::validateInt("Wearable protection", $protection, 0);
@@ -42,10 +44,16 @@ final class WearableComponent implements ItemComponent{
 
 	public function write(CompoundTag $components, CompoundTag $properties, int $protocol_id) : void{
 		if($protocol_id >= ProtocolVersions::V1_20_30){
-			$components->setTag(self::NAME, CompoundTag::create()
-				->setByte("dispensable", $this->dispensable ? 1 : 0)
+			$nbt = CompoundTag::create()
 				->setInt("protection", $this->protection)
-				->setString("slot", $this->slot));
+				->setString("slot", $this->slot);
+			if($protocol_id < ProtocolVersions::V1_21_60){
+				$nbt->setByte("dispensable", $this->dispensable ? 1 : 0);
+			}
+			if($protocol_id >= ProtocolVersions::V1_21_90){
+				$nbt->setByte("hides_player_location", $this->hides_player_location ? 1 : 0);
+			}
+			$components->setTag(self::NAME, $nbt);
 		}
 	}
 }

@@ -30,7 +30,7 @@ final class DurabilitySensorComponent implements ItemComponent{
 	}
 
 	public function write(CompoundTag $components, CompoundTag $properties, int $protocol_id) : void{
-		if($protocol_id >= ProtocolVersions::V1_21_20){
+		if($protocol_id >= ProtocolVersions::V1_21_20 && $protocol_id < ProtocolVersions::V1_21_60){
 			$components->setTag(self::NAME, CompoundTag::create()->setTag("durability_thresholds", new ListTag(array_map(static fn(DurabilityThreshold $threshold) : CompoundTag => $threshold->toNbt(), $this->durability_thresholds), NBT::TAG_Compound)));
 		}
 	}

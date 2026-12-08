@@ -7,8 +7,10 @@ namespace kostamax27\kiln\block;
 use Closure;
 use InvalidArgumentException;
 use kostamax27\kiln\block\component\BlockComponent;
+use kostamax27\kiln\block\component\CollisionBoxComponent;
 use kostamax27\kiln\block\component\GeometryComponent;
 use kostamax27\kiln\block\component\MaterialInstancesComponent;
+use kostamax27\kiln\block\component\PrecipitationInteractionsComponent;
 use kostamax27\kiln\block\permutation\Permutation;
 use kostamax27\kiln\block\resolver\BlockComponentResolver;
 use kostamax27\kiln\block\resolver\VanillaBlockComponentResolver;
@@ -171,6 +173,11 @@ final class CustomBlockBuilder{
 			$components[$component->getName()] = $component;
 		}
 		isset($components[GeometryComponent::NAME]) === isset($components[MaterialInstancesComponent::NAME]) || throw new InvalidArgumentException("Block \"{$this->identifier}\" must define both geometry and material instances, or neither");
+		$precipitation = $components[PrecipitationInteractionsComponent::NAME] ?? null;
+		if($precipitation instanceof PrecipitationInteractionsComponent && $precipitation->precipitation_behavior === PrecipitationInteractionsComponent::BEHAVIOR_SNOWLOGGING){
+			$collision = $components[CollisionBoxComponent::NAME] ?? null;
+			$collision instanceof CollisionBoxComponent && count($collision->boxes) === 0 || throw new InvalidArgumentException("Block \"{$this->identifier}\" uses snowlogging, which needs " . CollisionBoxComponent::class . "::disabled()");
+		}
 
 		return new CustomBlock($this->identifier, $this->factory, clone $this->block, $this->state_names, array_values($properties), $components, $this->permutations, array_values(array_unique($this->tags)), $this->creative_info);
 	}

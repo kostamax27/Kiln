@@ -9,6 +9,7 @@ use kostamax27\kiln\block\component\BlockComponent;
 use kostamax27\kiln\block\permutation\Permutation;
 use kostamax27\kiln\block\state\BlockProperty;
 use kostamax27\kiln\creative\CreativeInfo;
+use kostamax27\kiln\util\Molang;
 use pocketmine\block\Block;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\CompoundTag;
@@ -19,7 +20,7 @@ use function count;
 
 final class CustomBlock{
 
-	public const MOLANG_VERSION = 1;
+	public const MATERIAL = "dirt";
 
 	/**
 	 * Use {@see CustomBlockBuilder} rather than constructing this directly.
@@ -55,19 +56,24 @@ final class CustomBlock{
 		foreach($this->components as $component){
 			$component->write($components, $protocol_id);
 		}
-		foreach($this->tags as $tag){
-			$components->setTag("tag:{$tag}", CompoundTag::create());
-		}
 		$nbt = CompoundTag::create()
-			->setTag("components", $components)
 			->setTag("menu_category", CompoundTag::create()
 				->setString("category", $this->creative_info->toMenuCategory())
 				->setString("group", $this->creative_info->toMenuGroup())
 				->setByte("is_hidden_in_commands", 0))
-			->setInt("molangVersion", self::MOLANG_VERSION)
-			->setTag("permutations", new ListTag(array_map(static fn(Permutation $permutation) : CompoundTag => $permutation->toNbt($protocol_id), $this->permutations), NBT::TAG_Compound))
-			->setTag("properties", new ListTag(array_map(static fn(BlockProperty $property) : CompoundTag => $property->toNbt(), $this->properties), NBT::TAG_Compound))
-			->setTag("vanilla_block_data", CompoundTag::create()->setInt("block_id", $block_id));
+			->setInt("molangVersion", Molang::versionForProtocol($protocol_id))
+			->setTag("vanilla_block_data", CompoundTag::create()
+				->setInt("block_id", $block_id)
+				->setString("material", self::MATERIAL));
+		if(count($components->getValue()) > 0){
+			$nbt->setTag("components", $components);
+		}
+		if(count($this->permutations) > 0){
+			$nbt->setTag("permutations", new ListTag(array_map(static fn(Permutation $permutation) : CompoundTag => $permutation->toNbt($protocol_id), $this->permutations), NBT::TAG_Compound));
+		}
+		if(count($this->properties) > 0){
+			$nbt->setTag("properties", new ListTag(array_map(static fn(BlockProperty $property) : CompoundTag => $property->toNbt(), $this->properties), NBT::TAG_Compound));
+		}
 		if(count($this->tags) > 0){
 			$nbt->setTag("blockTags", new ListTag(array_map(static fn(string $tag) : StringTag => new StringTag($tag), $this->tags), NBT::TAG_String));
 		}

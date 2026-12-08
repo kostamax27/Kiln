@@ -7,8 +7,11 @@ namespace kostamax27\kiln\item;
 use kostamax27\kiln\creative\CreativeInfo;
 use kostamax27\kiln\item\component\ItemComponent;
 use kostamax27\kiln\item\property\ItemProperty;
+use kostamax27\kiln\network\ProtocolVersions;
 use pocketmine\item\Item;
+use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\nbt\tag\ListTag;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
 
@@ -41,20 +44,24 @@ final class CustomItemVariant{
 	 */
 	public function encode(int $protocol_id, int $network_id) : CompoundTag{
 		$components = CompoundTag::create();
-		$properties = self::createDefaultProperties();
+		if($protocol_id >= ProtocolVersions::V1_21_60){
+			$components->setTag("item_tags", new ListTag([], NBT::TAG_String));
+		}
+		$properties = self::createDefaultProperties($protocol_id);
 		foreach($this->properties as $property){
-			$property->write($properties, $protocol_id);
+			$property->write($components, $properties, $protocol_id);
 		}
 		foreach($this->components as $component){
 			$component->write($components, $properties, $protocol_id);
 		}
-		$properties->setInt("creative_category", $this->creative_info->category);
-		$properties->setString("creative_group", $this->creative_info->group ?? "");
+		$properties->setInt("creative_category", $this->creative_info->toItemCategory($protocol_id));
+		$properties->setString("creative_group", $this->creative_info->toMenuGroup());
 		$components->setTag("item_properties", $properties);
-		return CompoundTag::create()
-			->setTag("components", $components)
-			->setInt("id", $network_id)
-			->setString("name", $this->identifier);
+		$nbt = CompoundTag::create()->setTag("components", $components);
+		if($protocol_id < ProtocolVersions::V1_21_60){
+			$nbt->setInt("id", $network_id)->setString("name", $this->identifier);
+		}
+		return $nbt;
 	}
 
 	/**
@@ -66,8 +73,8 @@ final class CustomItemVariant{
 		return new ItemTypeEntry($this->identifier, $network_id, true, self::ITEM_TYPE_VERSION_DATA_DRIVEN, new CacheableNbt($this->encode($protocol_id, $network_id)));
 	}
 
-	private static function createDefaultProperties() : CompoundTag{
-		return CompoundTag::create()
+	private static function createDefaultProperties(int $protocol_id) : CompoundTag{
+		$properties = CompoundTag::create()
 			->setByte("allow_off_hand", 0)
 			->setByte("can_destroy_in_creative", 1)
 			->setInt("damage", 0)
@@ -83,5 +90,9 @@ final class CustomItemVariant{
 			->setByte("stacked_by_data", 0)
 			->setInt("use_animation", 0)
 			->setInt("use_duration", 0);
+		if($protocol_id >= ProtocolVersions::V1_21_120){
+			$properties->setByte("hidden_in_commands", 2);
+		}
+		return $properties;
 	}
 }

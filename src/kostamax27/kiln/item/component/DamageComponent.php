@@ -30,7 +30,7 @@ final class DamageComponent implements ItemComponent{
 		$properties->setInt("damage", $this->value);
 		if($protocol_id >= ProtocolVersions::V1_26_0){
 			$components->setTag(self::NAME, CompoundTag::create()->setShort("value", $this->value));
-		}elseif($protocol_id >= ProtocolVersions::V1_21_130){
+		}elseif($protocol_id >= ProtocolVersions::V1_21_60){
 			$components->setTag(self::NAME, CompoundTag::create()->setByte("value", min($this->value, 127)));
 		}
 	}

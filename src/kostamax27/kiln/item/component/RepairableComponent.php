@@ -31,7 +31,7 @@ final class RepairableComponent implements ItemComponent{
 
 	public function write(CompoundTag $components, CompoundTag $properties, int $protocol_id) : void{
 		if($protocol_id >= ProtocolVersions::V1_20_10){
-			$components->setTag(self::NAME, CompoundTag::create()->setTag("repair_items", new ListTag(array_map(static fn(RepairItem $item) : CompoundTag => $item->toNbt(), $this->repair_items), NBT::TAG_Compound)));
+			$components->setTag(self::NAME, CompoundTag::create()->setTag("repair_items", new ListTag(array_map(static fn(RepairItem $item) : CompoundTag => $item->toNbt($protocol_id), $this->repair_items), NBT::TAG_Compound)));
 		}
 	}
 }

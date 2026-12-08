@@ -36,6 +36,7 @@ final class MaterialInstance{
 	 * @param float $ambient_occlusion exponent of ambient occlusion shading, 0 to disable, [0, 10].
 	 * @param bool $isotropic whether face UVs are randomly rotated.
 	 * @param self::TINT_METHOD_* $tint_method
+	 * @param bool $alpha_masked_tint whether the tint only applies where the texture's alpha channel allows it.
 	 */
 	public function __construct(
 		readonly public string $texture,
@@ -43,7 +44,8 @@ final class MaterialInstance{
 		readonly public bool $face_dimming = true,
 		readonly public float $ambient_occlusion = 1.0,
 		readonly public bool $isotropic = false,
-		readonly public string $tint_method = self::TINT_METHOD_NONE
+		readonly public string $tint_method = self::TINT_METHOD_NONE,
+		readonly public bool $alpha_masked_tint = false
 	){
 		TypeValidator::validateTexture("Material texture", $texture);
 		TypeValidator::validateChoice("Material render method", $render_method, self::RENDER_METHODS);

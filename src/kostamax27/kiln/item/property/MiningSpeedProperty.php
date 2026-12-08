@@ -24,7 +24,7 @@ final class MiningSpeedProperty implements ItemProperty{
 		return self::NAME;
 	}
 
-	public function write(CompoundTag $properties, int $protocol_id) : void{
+	public function write(CompoundTag $components, CompoundTag $properties, int $protocol_id) : void{
 		$properties->setFloat(self::NAME, $this->value);
 	}
 }

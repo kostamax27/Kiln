@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace kostamax27\kiln\item\component\value;
 
+use kostamax27\kiln\network\ProtocolVersions;
+use kostamax27\kiln\util\Molang;
 use kostamax27\kiln\util\TypeValidator;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\ListTag;
+use pocketmine\utils\AssumptionFailedError;
 use function array_map;
-use function sprintf;
 
 final class RepairItem{
 
@@ -20,8 +22,7 @@ final class RepairItem{
 	 * @param float $amount durability restored per item.
 	 */
 	public static function amount(array $items, float $amount) : self{
-		TypeValidator::validateFloat("Repair amount", $amount, 0.0);
-		return new self($items, sprintf("%F", $amount));
+		return new self($items, TypeValidator::validateFloat("Repair amount", $amount, 0.0), null);
 	}
 
 	/**
@@ -31,22 +32,27 @@ final class RepairItem{
 	 * @param string $expression e.g. "query.max_durability * 0.25".
 	 */
 	public static function expression(array $items, string $expression) : self{
-		return new self($items, TypeValidator::validateText("Repair amount expression", $expression));
+		return new self($items, null, TypeValidator::validateText("Repair amount expression", $expression));
 	}
 
 	/**
 	 * @param non-empty-list<ItemDescriptor> $items
+	 * @param float|null $amount fixed amount, or null when the expression decides it.
 	 */
 	private function __construct(
 		readonly public array $items,
-		readonly public string $repair_amount
+		readonly public ?float $amount,
+		readonly public ?string $expression
 	){
 		TypeValidator::validateNonEmptyList("Repair items", $items);
 	}
 
-	public function toNbt() : CompoundTag{
-		return CompoundTag::create()
-			->setTag("items", new ListTag(array_map(static fn(ItemDescriptor $item) : CompoundTag => $item->toNbt(), $this->items), NBT::TAG_Compound))
-			->setString("repair_amount", $this->repair_amount);
+	public function toNbt(int $protocol_id) : CompoundTag{
+		$nbt = CompoundTag::create()->setTag("items", new ListTag(array_map(static fn(ItemDescriptor $item) : CompoundTag => $item->toNbt(), $this->items), NBT::TAG_Compound));
+		if($this->expression === null){
+			return $nbt->setFloat("repair_amount", $this->amount ?? throw new AssumptionFailedError("A repair item has an amount or an expression"));
+		}
+		$version = $protocol_id >= ProtocolVersions::V1_26_30 && $protocol_id < ProtocolVersions::V1_26_40 ? 0 : null;
+		return $nbt->setTag("repair_amount", Molang::toTag($this->expression, $protocol_id, $version));
 	}
 }
