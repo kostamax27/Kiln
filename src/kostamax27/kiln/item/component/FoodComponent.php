@@ -7,7 +7,6 @@ namespace kostamax27\kiln\item\component;
 use kostamax27\kiln\network\ProtocolVersions;
 use kostamax27\kiln\util\TypeValidator;
 use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\StringTag;
 
 final class FoodComponent implements ItemComponent{
 
@@ -42,7 +41,7 @@ final class FoodComponent implements ItemComponent{
 				->setByte("can_always_eat", $this->can_always_eat ? 1 : 0)
 				->setInt("nutrition", $this->nutrition)
 				->setFloat("saturation_modifier", $this->saturation_modifier)
-				->setTag("using_converts_to", $this->using_converts_to !== null ? new StringTag($this->using_converts_to) : CompoundTag::create()));
+				->setTag("using_converts_to", $this->using_converts_to !== null ? CompoundTag::create()->setString("name", $this->using_converts_to) : CompoundTag::create()));
 		}
 	}
 }

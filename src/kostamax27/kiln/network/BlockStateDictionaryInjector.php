@@ -12,11 +12,12 @@ use pocketmine\network\mcpe\convert\BlockStateDictionaryEntry;
 use pocketmine\network\mcpe\convert\BlockTranslator;
 use pocketmine\utils\AssumptionFailedError;
 use ReflectionClass;
+use RuntimeException;
 use function array_keys;
 use function array_shift;
+use function array_slice;
 use function count;
 use function hash;
-use function in_array;
 use function ksort;
 use function strcmp;
 use function uksort;
@@ -75,13 +76,9 @@ final class BlockStateDictionaryInjector{
 			}
 		}
 
-		$reflection = new ReflectionClass(BlockStateDictionary::class);
-		$preserved = ["addedPropertyDefaults"];
-		$fresh = $reflection->hasProperty("addedPropertyDefaults") ?
-			new BlockStateDictionary($sorted, $reflection->getProperty("addedPropertyDefaults")->getValue($dictionary)) :
-			new BlockStateDictionary($sorted);
-		foreach($reflection->getProperties() as $property){
-			if(!$property->isStatic() && !in_array($property->getName(), $preserved, true)){
+		$fresh = self::rebuild($dictionary, $sorted);
+		foreach((new ReflectionClass(BlockStateDictionary::class))->getProperties() as $property){
+			if(!$property->isStatic()){
 				$property->setValue($dictionary, $property->getValue($fresh));
 			}
 		}
@@ -90,6 +87,24 @@ final class BlockStateDictionaryInjector{
 		$translator_reflection = new ReflectionClass(BlockTranslator::class);
 		$translator_reflection->getProperty("networkIdCache")->setValue($translator, []);
 		$translator_reflection->getProperty("fallbackStateId")->setValue($translator, $fallback);
+	}
+
+	/**
+	 * @param list<BlockStateDictionaryEntry> $states
+	 */
+	private static function rebuild(BlockStateDictionary $dictionary, array $states) : BlockStateDictionary{
+		$reflection = new ReflectionClass(BlockStateDictionary::class);
+		$constructor = $reflection->getConstructor() ?? throw new AssumptionFailedError(BlockStateDictionary::class . " should have a constructor");
+		$arguments = [$states];
+		foreach(array_slice($constructor->getParameters(), 1) as $parameter){
+			$name = $parameter->getName();
+			if($parameter->isPromoted()){
+				$arguments[$name] = $reflection->getProperty($name)->getValue($dictionary);
+			}else{
+				$parameter->isOptional() || throw new RuntimeException("Cannot copy the settings of " . BlockStateDictionary::class . ", constructor parameter \${$name} is not a property");
+			}
+		}
+		return $reflection->newInstanceArgs($arguments);
 	}
 
 	/**

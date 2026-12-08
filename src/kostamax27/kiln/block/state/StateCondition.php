@@ -34,7 +34,7 @@ final class StateCondition{
 	/**
 	 * Matches a state described with facing(), horizontalFacing() or facingExcept().
 	 *
-	 * @param int $facing Facing constant.
+	 * @param Facing::DOWN|Facing::UP|Facing::NORTH|Facing::SOUTH|Facing::WEST|Facing::EAST $facing
 	 */
 	public static function facing(string $name, int $facing) : self{
 		return new self($name, new StringTag(Facing::toString($facing)));
@@ -43,7 +43,7 @@ final class StateCondition{
 	/**
 	 * Matches a state described with axis() or horizontalAxis().
 	 *
-	 * @param int $axis Axis constant.
+	 * @param Axis::X|Axis::Y|Axis::Z $axis
 	 */
 	public static function axis(string $name, int $axis) : self{
 		return new self($name, new StringTag(Axis::toString($axis)));

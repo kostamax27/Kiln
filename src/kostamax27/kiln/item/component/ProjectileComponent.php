@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace kostamax27\kiln\item\component;
 
 use kostamax27\kiln\network\ProtocolVersions;
+use kostamax27\kiln\util\ActorIdentifier;
 use kostamax27\kiln\util\TypeValidator;
 use pocketmine\nbt\tag\CompoundTag;
 
@@ -32,7 +33,7 @@ final class ProjectileComponent implements ItemComponent{
 		if($protocol_id >= ProtocolVersions::V1_20_10){
 			$components->setTag(self::NAME, CompoundTag::create()
 				->setFloat("minimum_critical_power", $this->minimum_critical_power)
-				->setString("projectile_entity", $this->projectile_entity));
+				->setString("projectile_entity", ActorIdentifier::withEvent($this->projectile_entity)));
 		}
 	}
 }

@@ -6,6 +6,7 @@ namespace kostamax27\kiln\block\component;
 
 use InvalidArgumentException;
 use kostamax27\kiln\util\TypeValidator;
+use pocketmine\math\Axis;
 use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\CompoundTag;
 use function fmod;
@@ -27,9 +28,10 @@ final class TransformationComponent implements BlockComponent{
 		readonly public Vector3 $rotation_pivot = new Vector3(0, 0, 0),
 		readonly public Vector3 $scale_pivot = new Vector3(0, 0, 0)
 	){
-		foreach(["x" => $rotation->x, "y" => $rotation->y, "z" => $rotation->z] as $axis => $degrees){
-			TypeValidator::validateFloat("Rotation {$axis}", $degrees);
-			fmod($degrees, 90.0) === 0.0 || throw new InvalidArgumentException("Rotation {$axis} must be a multiple of 90 degrees, got {$degrees}");
+		foreach([Axis::X => $rotation->x, Axis::Y => $rotation->y, Axis::Z => $rotation->z] as $axis => $degrees){
+			$name = Axis::toString($axis);
+			TypeValidator::validateFloat("Rotation {$name}", $degrees);
+			fmod($degrees, 90.0) === 0.0 || throw new InvalidArgumentException("Rotation {$name} must be a multiple of 90 degrees, got {$degrees}");
 		}
 		foreach([$scale, $translation, $rotation_pivot, $scale_pivot] as $vector){
 			TypeValidator::validateFloat("Transformation component", $vector->x);
@@ -58,7 +60,8 @@ final class TransformationComponent implements BlockComponent{
 			->setFloat("SZP", $this->scale_pivot->z)
 			->setFloat("TX", $this->translation->x)
 			->setFloat("TY", $this->translation->y)
-			->setFloat("TZ", $this->translation->z));
+			->setFloat("TZ", $this->translation->z)
+			->setByte("hasJsonVersionBeforeValidation", 0));
 	}
 
 	private static function quarterTurns(float $degrees) : int{

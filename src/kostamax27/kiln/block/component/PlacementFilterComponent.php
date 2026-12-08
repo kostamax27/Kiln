@@ -30,6 +30,6 @@ final class PlacementFilterComponent implements BlockComponent{
 	}
 
 	public function write(CompoundTag $components, int $protocol_id) : void{
-		$components->setTag(self::NAME, CompoundTag::create()->setTag("conditions", new ListTag(array_map(static fn(PlacementCondition $condition) : CompoundTag => $condition->toNbt(), $this->conditions), NBT::TAG_Compound)));
+		$components->setTag(self::NAME, CompoundTag::create()->setTag("conditions", new ListTag(array_map(static fn(PlacementCondition $condition) : CompoundTag => $condition->toNbt($protocol_id), $this->conditions), NBT::TAG_Compound)));
 	}
 }

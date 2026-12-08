@@ -15,11 +15,12 @@ final class PrecipitationInteractionsComponent implements BlockComponent{
 	public const BEHAVIOR_OBSTRUCT_RAIN_ACCUMULATE_SNOW = "obstruct_rain_accumulate_snow";
 	public const BEHAVIOR_OBSTRUCT_RAIN = "obstruct_rain";
 	public const BEHAVIOR_NONE = "none";
+	public const BEHAVIOR_SNOWLOGGING = "snowlogging";
 
-	private const BEHAVIORS = [self::BEHAVIOR_OBSTRUCT_RAIN_ACCUMULATE_SNOW, self::BEHAVIOR_OBSTRUCT_RAIN, self::BEHAVIOR_NONE];
+	private const BEHAVIORS = [self::BEHAVIOR_OBSTRUCT_RAIN_ACCUMULATE_SNOW, self::BEHAVIOR_OBSTRUCT_RAIN, self::BEHAVIOR_NONE, self::BEHAVIOR_SNOWLOGGING];
 
 	/**
-	 * @param self::BEHAVIOR_* $precipitation_behavior
+	 * @param self::BEHAVIOR_* $precipitation_behavior "snowlogging" lets snow layers cover the block, which needs {@see CollisionBoxComponent::disabled()}; clients before 1.26.30 are sent "none".
 	 */
 	public function __construct(
 		readonly public string $precipitation_behavior
@@ -33,7 +34,8 @@ final class PrecipitationInteractionsComponent implements BlockComponent{
 
 	public function write(CompoundTag $components, int $protocol_id) : void{
 		if($protocol_id >= ProtocolVersions::V1_21_130){
-			$components->setTag(self::NAME, CompoundTag::create()->setString("precipitation_behavior", $this->precipitation_behavior));
+			$behavior = $this->precipitation_behavior === self::BEHAVIOR_SNOWLOGGING && $protocol_id < ProtocolVersions::V1_26_30 ? self::BEHAVIOR_NONE : $this->precipitation_behavior;
+			$components->setTag(self::NAME, CompoundTag::create()->setString("precipitation_behavior", $behavior));
 		}
 	}
 }

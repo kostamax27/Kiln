@@ -26,7 +26,7 @@ final class StateValues{
 	}
 
 	/**
-	 * @param list<int> $facings
+	 * @param list<Facing::DOWN|Facing::UP|Facing::NORTH|Facing::SOUTH|Facing::WEST|Facing::EAST> $facings
 	 * @return list<string>
 	 */
 	public static function facingNames(array $facings) : array{
@@ -34,7 +34,7 @@ final class StateValues{
 	}
 
 	/**
-	 * @param list<int> $axes
+	 * @param list<Axis::X|Axis::Y|Axis::Z> $axes
 	 * @return list<string>
 	 */
 	public static function axisNames(array $axes) : array{
@@ -42,7 +42,7 @@ final class StateValues{
 	}
 
 	/**
-	 * @return list<int>
+	 * @return list<Facing::DOWN|Facing::UP|Facing::NORTH|Facing::SOUTH|Facing::WEST|Facing::EAST>
 	 */
 	public static function facingsExcept(int $except) : array{
 		$facings = [];

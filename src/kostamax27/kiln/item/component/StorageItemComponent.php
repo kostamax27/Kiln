@@ -36,7 +36,7 @@ final class StorageItemComponent implements ItemComponent{
 	}
 
 	public function write(CompoundTag $components, CompoundTag $properties, int $protocol_id) : void{
-		if($protocol_id >= ProtocolVersions::V1_21_110){
+		if($protocol_id >= ProtocolVersions::V1_21_60){
 			$components->setTag(self::NAME, CompoundTag::create()
 				->setByte("allow_nested_storage_items", $this->allow_nested_storage_items ? 1 : 0)
 				->setTag("allowed_items", new ListTag(array_map(static fn(ItemDescriptor $item) : CompoundTag => $item->toNbt(), $this->allowed_items), NBT::TAG_Compound))

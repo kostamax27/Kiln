@@ -6,6 +6,7 @@ namespace kostamax27\kiln\network;
 
 use pocketmine\nbt\tag\Tag;
 use pocketmine\network\mcpe\convert\TypeConverter;
+use function array_keys;
 use function count;
 
 final class CustomBlockStateMapper{
@@ -41,8 +42,13 @@ final class CustomBlockStateMapper{
 				$entries[] = $this->bridge->createBlockStateDictionaryEntry($identifier, $state, $meta);
 			}
 		}
-		if(count($entries) > 0){
-			BlockStateDictionaryInjector::inject($converter->getBlockTranslator(), $entries);
+		if(count($entries) === 0){
+			return;
+		}
+		BlockStateDictionaryInjector::inject($converter->getBlockTranslator(), $entries);
+		$block_item_map = BlockItemIdMapInjector::getMap($converter);
+		foreach(array_keys($blocks) as $identifier){
+			BlockItemIdMapInjector::inject($block_item_map, $identifier);
 		}
 	}
 }

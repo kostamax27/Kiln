@@ -14,9 +14,10 @@ interface ItemProperty{
 	public function getName() : string;
 
 	/**
-	 * Writes this property into the "item_properties" compound of an item definition.
+	 * Writes this property into the "item_properties" compound of an item definition, and into its components
+	 * where clients read it from there too.
 	 *
 	 * @param int $protocol_id protocol of the client the definition is written for.
 	 */
-	public function write(CompoundTag $properties, int $protocol_id) : void;
+	public function write(CompoundTag $components, CompoundTag $properties, int $protocol_id) : void;
 }

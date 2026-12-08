@@ -7,6 +7,7 @@ namespace kostamax27\kiln\item\component;
 use kostamax27\kiln\network\ProtocolVersions;
 use kostamax27\kiln\util\TypeValidator;
 use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\utils\TextFormat;
 
 final class HoverTextColorComponent implements ItemComponent{
 
@@ -43,6 +44,37 @@ final class HoverTextColorComponent implements ItemComponent{
 
 	private const COLORS = [self::COLOR_BLACK, self::COLOR_DARK_BLUE, self::COLOR_DARK_GREEN, self::COLOR_DARK_AQUA, self::COLOR_DARK_RED, self::COLOR_DARK_PURPLE, self::COLOR_GOLD, self::COLOR_GRAY, self::COLOR_DARK_GRAY, self::COLOR_BLUE, self::COLOR_GREEN, self::COLOR_AQUA, self::COLOR_RED, self::COLOR_LIGHT_PURPLE, self::COLOR_YELLOW, self::COLOR_WHITE, self::COLOR_MINECOIN_GOLD, self::COLOR_MATERIAL_QUARTZ, self::COLOR_MATERIAL_IRON, self::COLOR_MATERIAL_NETHERITE, self::COLOR_MATERIAL_REDSTONE, self::COLOR_MATERIAL_COPPER, self::COLOR_MATERIAL_GOLD, self::COLOR_MATERIAL_EMERALD, self::COLOR_MATERIAL_DIAMOND, self::COLOR_MATERIAL_LAPIS, self::COLOR_MATERIAL_AMETHYST, self::COLOR_MATERIAL_RESIN];
 
+	private const FORMAT_CODES = [
+		self::COLOR_BLACK => TextFormat::BLACK,
+		self::COLOR_DARK_BLUE => TextFormat::DARK_BLUE,
+		self::COLOR_DARK_GREEN => TextFormat::DARK_GREEN,
+		self::COLOR_DARK_AQUA => TextFormat::DARK_AQUA,
+		self::COLOR_DARK_RED => TextFormat::DARK_RED,
+		self::COLOR_DARK_PURPLE => TextFormat::DARK_PURPLE,
+		self::COLOR_GOLD => TextFormat::GOLD,
+		self::COLOR_GRAY => TextFormat::GRAY,
+		self::COLOR_DARK_GRAY => TextFormat::DARK_GRAY,
+		self::COLOR_BLUE => TextFormat::BLUE,
+		self::COLOR_GREEN => TextFormat::GREEN,
+		self::COLOR_AQUA => TextFormat::AQUA,
+		self::COLOR_RED => TextFormat::RED,
+		self::COLOR_LIGHT_PURPLE => TextFormat::LIGHT_PURPLE,
+		self::COLOR_YELLOW => TextFormat::YELLOW,
+		self::COLOR_WHITE => TextFormat::WHITE,
+		self::COLOR_MINECOIN_GOLD => TextFormat::MINECOIN_GOLD,
+		self::COLOR_MATERIAL_QUARTZ => TextFormat::MATERIAL_QUARTZ,
+		self::COLOR_MATERIAL_IRON => TextFormat::MATERIAL_IRON,
+		self::COLOR_MATERIAL_NETHERITE => TextFormat::MATERIAL_NETHERITE,
+		self::COLOR_MATERIAL_REDSTONE => TextFormat::MATERIAL_REDSTONE,
+		self::COLOR_MATERIAL_COPPER => TextFormat::MATERIAL_COPPER,
+		self::COLOR_MATERIAL_GOLD => TextFormat::MATERIAL_GOLD,
+		self::COLOR_MATERIAL_EMERALD => TextFormat::MATERIAL_EMERALD,
+		self::COLOR_MATERIAL_DIAMOND => TextFormat::MATERIAL_DIAMOND,
+		self::COLOR_MATERIAL_LAPIS => TextFormat::MATERIAL_LAPIS,
+		self::COLOR_MATERIAL_AMETHYST => TextFormat::MATERIAL_AMETHYST,
+		self::COLOR_MATERIAL_RESIN => TextFormat::MATERIAL_RESIN
+	];
+
 	/**
 	 * @param self::COLOR_* $value
 	 */
@@ -57,7 +89,7 @@ final class HoverTextColorComponent implements ItemComponent{
 	}
 
 	public function write(CompoundTag $components, CompoundTag $properties, int $protocol_id) : void{
-		$properties->setString("hover_text_color", $this->value);
+		$properties->setString("hover_text_color", self::FORMAT_CODES[$this->value]);
 		if($protocol_id >= ProtocolVersions::V1_20_10){
 			$components->setTag(self::NAME, CompoundTag::create()->setString("value", $this->value));
 		}

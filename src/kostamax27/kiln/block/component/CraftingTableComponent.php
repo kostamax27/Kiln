@@ -14,7 +14,7 @@ use function array_map;
 final class CraftingTableComponent implements BlockComponent{
 
 	public const NAME = "minecraft:crafting_table";
-	public const GRID_SIZE = 3; // the only size clients support
+	public const GRID_SIZE = 3;
 
 	/**
 	 * Opens a 3x3 crafting grid when the block is used.

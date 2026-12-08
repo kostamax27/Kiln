@@ -50,7 +50,7 @@ final class CollisionBoxComponent implements BlockComponent{
 		if($protocol_id >= ProtocolVersions::V1_21_130){
 			$nbt = CompoundTag::create()->setTag("boxes", new ListTag(array_map(static fn(Box $box) : CompoundTag => $box->writeBounds(CompoundTag::create()), $this->boxes), NBT::TAG_Compound));
 		}else{
-			$nbt = $enabled ? Box::union($this->boxes)->clampHeight(16.0)->writeOriginAndSize(CompoundTag::create()) : Box::writeEmptyOriginAndSize(CompoundTag::create()); // boxes above the block need 1.21.130
+			$nbt = $enabled ? Box::union($this->boxes)->clampHeight(16.0)->writeOriginAndSize(CompoundTag::create()) : Box::writeDisabledOriginAndSize(CompoundTag::create());
 		}
 		$components->setTag(self::NAME, $nbt->setByte("enabled", $enabled ? 1 : 0));
 	}

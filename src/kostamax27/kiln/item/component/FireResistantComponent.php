@@ -23,7 +23,7 @@ final class FireResistantComponent implements ItemComponent{
 	}
 
 	public function write(CompoundTag $components, CompoundTag $properties, int $protocol_id) : void{
-		if($protocol_id >= ProtocolVersions::V1_21_130){
+		if($protocol_id >= ProtocolVersions::V1_21_120){
 			$components->setTag(self::NAME, CompoundTag::create()->setByte("value", $this->value ? 1 : 0));
 		}
 	}

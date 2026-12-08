@@ -26,7 +26,7 @@ final class ShooterAmmunition{
 
 	public function toNbt() : CompoundTag{
 		return CompoundTag::create()
-			->setString("item", $this->item)
+			->setTag("item", CompoundTag::create()->setString("name", $this->item))
 			->setByte("search_inventory", $this->search_inventory ? 1 : 0)
 			->setByte("use_in_creative", $this->use_in_creative ? 1 : 0)
 			->setByte("use_offhand", $this->use_offhand ? 1 : 0);

@@ -6,22 +6,28 @@ namespace kostamax27\kiln\block;
 
 use BadMethodCallException;
 use InvalidArgumentException;
+use kostamax27\kiln\block\state\BlockProperty;
 use kostamax27\kiln\creative\CreativeGroupResolver;
 use kostamax27\kiln\network\BlockItemIdMapInjector;
 use kostamax27\kiln\network\CustomBlockStateMapper;
 use kostamax27\kiln\network\CustomItemTypeMapper;
 use kostamax27\kiln\network\NetworkBridge;
+use kostamax27\kiln\network\NetworkBridgeFactory;
 use pocketmine\block\Block;
 use pocketmine\data\bedrock\item\BlockItemIdMap;
 use pocketmine\inventory\CreativeInventory;
 use pocketmine\item\StringToItemParser;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\Tag;
+use pocketmine\network\mcpe\convert\BlockStateDictionary;
+use pocketmine\network\mcpe\convert\TypeConverter;
 use pocketmine\network\mcpe\protocol\types\BlockPaletteEntry;
 use pocketmine\network\mcpe\protocol\types\CacheableNbt;
 use pocketmine\network\mcpe\protocol\types\ItemTypeEntry;
 use pocketmine\scheduler\AsyncPool;
+use ReflectionClass;
 use function count;
+use function implode;
 
 final class CustomBlockRegistry{
 
@@ -44,6 +50,9 @@ final class CustomBlockRegistry{
 	/** @var array<int, list<BlockPaletteEntry>> */
 	private array $palette_entries = [];
 
+	/** @var array<int, string> */
+	private array $network_id_hashes = [];
+
 	private bool $frozen = false;
 
 	public function __construct(
@@ -63,6 +72,7 @@ final class CustomBlockRegistry{
 		$block_id <= self::LAST_BLOCK_ID || throw new InvalidArgumentException("Cannot register more than " . (self::LAST_BLOCK_ID - self::FIRST_BLOCK_ID + 1) . " custom blocks");
 		$parser = StringToItemParser::getInstance();
 		$parser->parse($identifier) === null || throw new InvalidArgumentException("Alias \"{$identifier}\" is already registered in " . StringToItemParser::class);
+		$network_id_hashes = $this->computeNetworkIdHashes($identifier, $block->properties);
 
 		$states = BlockRuntimeRegistrar::register($identifier, $block->block, $block->state_names, true);
 		$prototype = clone $block->block;
@@ -72,13 +82,53 @@ final class CustomBlockRegistry{
 		$this->block_ids[$identifier] = $block_id;
 		$this->blocks_by_type_id[$prototype->getTypeId()] = $block;
 		$this->states[$identifier] = $states;
+		$this->network_id_hashes += $network_id_hashes;
 
-		$category = $block->creative_info->toCreativeCategory();
+		$category = $block->creative_info->category;
 		if($category !== null){
 			$item = $prototype->asItem();
 			$group = $block->creative_info->group === null ? null : $this->creative_groups->resolve($category, $block->creative_info->group, $item);
 			CreativeInventory::getInstance()->add($item, $category, $group);
 		}
+	}
+
+	/**
+	 * @param list<BlockProperty> $properties
+	 * @return array<int, string>
+	 */
+	private function computeNetworkIdHashes(string $identifier, array $properties) : array{
+		$dictionary = self::getHashedBlockStateDictionary();
+		if($dictionary === null){
+			return [];
+		}
+		$bridge = NetworkBridgeFactory::detect();
+		$hashes = [];
+		foreach(BlockProperty::generateStates($properties) as $meta => $state){
+			$hash = $bridge->createBlockStateDictionaryEntry($identifier, $state, $meta)->getNetworkIdHash();
+			$taken = $this->network_id_hashes[$hash] ?? $hashes[$hash] ?? $dictionary->generateDataFromStateId($hash)?->getName();
+			$taken === null || throw new InvalidArgumentException("State " . self::describeState($identifier, $state) . " has network ID hash {$hash}, which a state of \"{$taken}\" already has; rename the block or its states, or disable network.block-network-ids-are-hashes");
+			$hashes[$hash] = $identifier;
+		}
+		return $hashes;
+	}
+
+	/**
+	 * @param array<string, Tag> $state
+	 */
+	private static function describeState(string $identifier, array $state) : string{
+		$properties = [];
+		foreach($state as $name => $value){
+			$properties[] = "{$name}=" . BlockProperty::formatMolang($value);
+		}
+		return count($properties) > 0 ? $identifier . "[" . implode(",", $properties) . "]" : $identifier;
+	}
+
+	private static function getHashedBlockStateDictionary() : ?BlockStateDictionary{
+		if(!(new ReflectionClass(BlockStateDictionary::class))->hasMethod("useBlockNetworkIdsHashes")){
+			return null;
+		}
+		$dictionary = TypeConverter::getInstance()->getBlockTranslator()->getBlockStateDictionary();
+		return $dictionary->useBlockNetworkIdsHashes() ? $dictionary : null;
 	}
 
 	/**

@@ -16,6 +16,7 @@ use function count;
 final class BlockPlacerComponent implements ItemComponent{
 
 	public const NAME = "minecraft:block_placer";
+	public const PUBLISHER_ON_USE_ON = "minecraft:publisher_on_use_on";
 
 	/**
 	 * @param string $block identifier of the block the client predicts being placed.
@@ -27,7 +28,7 @@ final class BlockPlacerComponent implements ItemComponent{
 	public function __construct(
 		readonly public string $block,
 		readonly public array $use_on = [],
-		readonly public bool $use_block_as_icon = false,
+		readonly public bool $use_block_as_icon = true,
 		readonly public bool $replace_block_item = false,
 		readonly public bool $aligned_placement = false
 	){
@@ -43,11 +44,17 @@ final class BlockPlacerComponent implements ItemComponent{
 		if($protocol_id < ProtocolVersions::V1_21_50){
 			return;
 		}
-		$components->setTag(self::NAME, CompoundTag::create()
-			->setByte("alignedPlacement", $this->aligned_placement ? 1 : 0)
+		$nbt = CompoundTag::create()
 			->setString("block", $this->block)
 			->setByte("canUseBlockAsIcon", $this->use_block_as_icon ? 1 : 0)
-			->setByte("replaceBlockItem", $this->replace_block_item ? 1 : 0)
-			->setTag("use_on", new ListTag(array_map(static fn(BlockDescriptor $block) : CompoundTag => $block->toNbt(), $this->use_on), NBT::TAG_Compound)));
+			->setTag("use_on", new ListTag(array_map(static fn(BlockDescriptor $block) : CompoundTag => $block->toNbt(), $this->use_on), NBT::TAG_Compound));
+		if($protocol_id >= ProtocolVersions::V1_26_20){
+			$nbt->setByte("alignedPlacement", $this->aligned_placement ? 1 : 0);
+			$nbt->setByte("replaceBlockItem", $this->replace_block_item ? 1 : 0);
+		}
+		$components->setTag(self::NAME, $nbt);
+		if($protocol_id >= ProtocolVersions::V1_21_60){
+			$components->setTag(self::PUBLISHER_ON_USE_ON, CompoundTag::create()->setByte("autoSucceedOnClient", 0));
+		}
 	}
 }

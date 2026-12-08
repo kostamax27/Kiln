@@ -66,7 +66,7 @@ final class CustomItemRegistry{
 			$this->type_mapper->register($identifier, static fn(int $protocol_id) : ItemTypeEntry => $variant->createTypeEntry($protocol_id, $network_id));
 			$this->variants[$identifier] = $variant;
 
-			$category = $variant->creative_info->toCreativeCategory();
+			$category = $variant->creative_info->category;
 			if($category !== null){
 				$group = $variant->creative_info->group === null ? null : $this->creative_groups->resolve($category, $variant->creative_info->group, $prototype);
 				CreativeInventory::getInstance()->add(clone $prototype, $category, $group);

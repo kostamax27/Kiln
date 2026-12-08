@@ -59,7 +59,7 @@ final class EnchantableComponent implements ItemComponent{
 	public function write(CompoundTag $components, CompoundTag $properties, int $protocol_id) : void{
 		$properties->setString("enchantable_slot", $this->slot);
 		$properties->setInt("enchantable_value", $this->value);
-		if($protocol_id >= ProtocolVersions::V1_21_130){
+		if($protocol_id >= ProtocolVersions::V1_21_60){
 			$components->setTag(self::NAME, CompoundTag::create()
 				->setString("slot", $this->slot)
 				->setByte("value", $this->value));
