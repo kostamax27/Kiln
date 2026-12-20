@@ -56,7 +56,7 @@ final class CustomItemRegistry{
 			$identifiers[$state_id] = $identifier;
 		}
 
-		GlobalItemDataHandlers::getSerializer()->map(clone $item->item, static fn(Item $state) : SavedItemData => new SavedItemData($identifiers[$state->getStateId()] ?? throw new ItemTypeSerializeException("Item {$state->getName()} is in a state without a variant")));
+		GlobalItemDataHandlers::getSerializer()->map($item->item, static fn(Item $state) : SavedItemData => new SavedItemData($identifiers[$state->getStateId()] ?? throw new ItemTypeSerializeException("Item {$state->getName()} is in a state without a variant")));
 		foreach($item->variants as $variant){
 			$identifier = $variant->identifier;
 			$prototype = clone $variant->item;
